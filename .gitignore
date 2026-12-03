@@ -12,3 +12,4 @@ build/
 .env
 .env.*
 !.env.example
+api_key_gemini.txt
