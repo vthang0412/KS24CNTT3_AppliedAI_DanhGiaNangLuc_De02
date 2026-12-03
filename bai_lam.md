@@ -1,9 +1,9 @@
 # Bài làm Applied AI
 
-Họ tên: (điền họ tên)
-Mã sinh viên: (điền mã sinh viên)
-Lớp: (điền lớp)
-Repository: (điền link repository đã đăng ký)
+Họ tên: Đặng Văn Thắng
+Mã sinh viên: PTIT-HN-183
+Lớp: K24-CNTT3
+Repository: [(điền link repository đã đăng ký)](https://github.com/vthang0412/KS24CNTT3_AppliedAI_DanhGiaNangLuc_De02)
 Công cụ AI đã dùng: opencode (AI coding agent) kết hợp đọc mã, chạy Gradle/Test và kiểm chứng thủ công.
 
 ## 1. Nhật ký dùng AI (Mục 4.4 – tối thiểu 5 dòng, mỗi dòng đủ 4 cột)
@@ -16,6 +16,10 @@ Công cụ AI đã dùng: opencode (AI coding agent) kết hợp đọc mã, ch�
 | 4 | Tìm nguyên nhân lỗi B3: trả sách xong số bản còn lại bị giảm. | AI chỉ ra `returnBook` đang trừ `availableCopies` thay vì cộng. | Giữ cách sửa tối thiểu: đổi thành `availableCopies + 1`, không đổi cấu trúc API. | Sau khi trả sách, gọi `GET /api/books/3` thấy `availableCopies` tăng từ 2 lên 3. |
 | 5 | Viết test hồi quy cho B1, B2, B3 và rà lại ảnh hưởng tới API mượn/trả sách. | AI sinh khung test MockMvc cho tìm kiếm và mượn/trả sách. | Giữ khung, tự chỉnh dữ liệu và kỳ vọng theo `data.sql`; dùng `@Transactional` để test không ảnh hưởng nhau. | Chạy `.\gradlew.bat test`, các test Intern và `TuKiemTraTest` đều xanh. |
 | 6 | Rà soát lại toàn bộ thay đổi của mục 4.1 trước khi commit. | AI nhắc kiểm tra diff, không sửa `TuKiemTraTest`, không đổi tên trường JSON hay mã lỗi có sẵn. | Giữ; tự kiểm tra lại diff và chạy build. | `.\gradlew.bat test` xanh; `.\gradlew.bat bootJar` build thành công. |
+| 7 | Triển khai API gia hạn `POST /api/loans/{id}/renew` cho tầng Fresher: cộng 7 ngày, tối đa 2 lần, chặn quá hạn và đã trả. | AI gợi ý thêm `renewCount` trong `Loan`, method `renew` trong `LoanService`, endpoint trong `LoanController` và các `BusinessException` tương ứng. | Giữ hướng đi, tự rà lại thứ tự kiểm tra để trả đúng mã lỗi `ALREADY_RETURNED`, `OVERDUE`, `RENEW_LIMIT`, `NOT_FOUND`. | Test `giaHanThanhCongVaCacLoiNghiepVu`: renew 1 → +7 ngày, renew 2 → +7 ngày, renew 3 → 409 `RENEW_LIMIT`; loan 2 → 409 `OVERDUE`; loan 3 → 409 `ALREADY_RETURNED`; id 9999 → 404. |
+| 8 | Triển khai `GET /api/readers/{email}/loans`: danh sách lượt mượn có sắp xếp, trạng thái, số ngày quá hạn và phí trễ. | AI sinh `ReaderLoanResponse`, `ReaderLoanService`, `ReaderLoanController` với logic tính `ACTIVE`/`OVERDUE`/`RETURNED`, phí `5_000` đồng/ngày và lọc theo `status`. | Giữ cấu trúc DTO/service/controller; tự chỉnh cách tính ngày quá hạn cho sách đã trả và chuẩn hoá email thường/hoa. | Test `luotMuonCuaBanDocDungThuTuStatusVaPhiTre`: An có 2 lượt đúng thứ tự `OVERDUE` (6 ngày, 30000) rồi `ACTIVE`; Bình có `RETURNED` (4 ngày, 20000) rồi `ACTIVE`. |
+| 9 | Viết test hồi quy cho Mục 4.2 và kiểm tra các ca biên: lọc `status`, status sai, bạn đọc không có lượn mượn. | AI sinh khung test MockMvc cho renew, danh sách bạn đọc và lọc theo `status`. | Giữ khung, tách riêng `FresherApiTest.java` để commit tầng Fresher không làm mất test Intern. | Test `locTheoStatusVaBanDocKhongCoLuotMuon`: `status=OVERDUE` ra đúng 1 lượt, `status=UNKNOWN` → 400 `BAD_REQUEST`, email lạ → mảng rỗng. |
+| 10 | Rà soát toàn bộ tầng Fresher trước khi commit. | AI nhắc kiểm tra diff, không đụng vào phần AI Mục 4.3, đảm bảo các thay đổi chỉ nằm ở `loan` và test Fresher. | Giữ; tự chạy lại toàn bộ test để chắc chắn các test Intern không bị hỏng. | `.\gradlew.bat test --tests "vn.rikkei.libra.InternApiTest" --tests "vn.rikkei.libra.FresherApiTest" --tests "vn.rikkei.libra.TuKiemTraTest" --no-daemon` → BUILD SUCCESSFUL. |
 
 ## 2. Lỗi đã sửa (Mục 4.1)
 
